@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinBijak AI — Prototipe Aplikasi Keuangan Inklusif & Anti-Pinjol Ilegal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            appbg: '#EAF1F8',
+            navy: '#0D3B66',
+            primary: '#1877D2',
+            primaryDark: '#125BA3',
+            skyCard: '#DDF0FF',
+            borderBlue: '#CFE2F7',
+          },
+          boxShadow: {
+            phone: '0 25px 60px -15px rgba(13, 59, 102, 0.28), 0 0 0 11px #1E242B, 0 0 0 13px #475569',
+            card: '0 4px 14px rgba(13, 59, 102, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar inside phone screen */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(24, 119, 210, 0.25);
+      border-radius: 999px;
+    }
+
+    /* Smooth tab & card transitions */
+    .fade-slide {
+      animation: fadeSlide 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Accessibility: Large Text Mode */
+    .a11y-large-text {
+      font-size: 112%;
+    }
+    .a11y-large-text .text-xs {
+      font-size: 0.85rem !important;
+      line-height: 1.25rem !important;
+    }
+    .a11y-large-text .text-\[11px\],
+    .a11y-large-text .text-\[10px\] {
+      font-size: 0.78rem !important;
+    }
+
+    /* Accessibility: High Contrast Mode */
+    .a11y-high-contrast {
+      background-color: #FFFFFF !important;
+    }
+    .a11y-high-contrast .feature-card,
+    .a11y-high-contrast .info-card {
+      border-width: 2px !important;
+      border-color: #0D3B66 !important;
+      background-color: #FFFFFF !important;
+    }
+    .a11y-high-contrast .text-slate-500,
+    .a11y-high-contrast .text-slate-600 {
+      color: #0D3B66 !important;
+    }
+
+    /* Pulse ring for voice active */
+    @keyframes pulseWave {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0.7; }
+    }
+    .voice-pulse {
+      animation: pulseWave 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-sky-100 text-slate-800 flex flex-col items-center justify-between selection:bg-blue-200">
+
+  <!-- Top Presentation Bar (Outside Phone Frame) -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-blue-100 px-4 py-2.5 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-navy flex items-center justify-center text-white font-display font-extrabold text-sm shadow-sm">
+          FB
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-navy text-sm sm:text-base leading-tight">FinBijak AI</h1>
+            <span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-100 text-primary rounded-full">Prototipe Interaktif</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Inovasi Keuangan Digital Inklusif, Kalkulator Utang & Perlindungan Pinjol Ilegal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openConceptModal()" class="px-3 py-1.5 rounded-xl bg-skyCard hover:bg-blue-200/70 text-navy font-semibold text-xs transition flex items-center gap-1.5 border border-borderBlue">
+          <svg class="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Info Konsep & SDGs</span>
+        </button>
+        <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-600 font-medium text-xs transition border border-slate-200 flex items-center gap-1.5" title="Kembalikan angka awal sesuai mock-up">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span class="hidden sm:inline">Reset Demo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Area -->
+  <main class="flex-1 w-full flex flex-col lg:flex-row items-center justify-center gap-8 px-3 py-4 sm:py-6 max-w-6xl mx-auto">
+
+    <!-- Smartphone Mockup Frame -->
+    <div class="relative w-full max-w-[392px] h-[780px] max-h-[85vh] bg-appbg rounded-[44px] sm:shadow-phone border-[6px] sm:border-0 border-slate-800 flex flex-col overflow-hidden transition-all duration-300" id="phoneFrame">
+
+      <!-- iOS-Style Status Bar & Dynamic Island -->
+      <div class="bg-appbg px-6 pt-3 pb-1.5 flex items-center justify-between text-navy font-bold text-xs select-none shrink-0 z-20" id="statusBar">
+        <span id="clockDisplay">04:05</span>
+        <!-- Dynamic Island Pill -->
+        <div class="w-24 h-6 bg-slate-950 rounded-full flex items-center justify-end px-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700"></span>
+        </div>
+        <!-- Signal, Wifi, Battery -->
+        <div class="flex items-center gap-1.5 text-navy">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="10" width="3" height="10" rx="1"/><rect x="12" y="6" width="3" height="14" rx="1"/><rect x="17" y="2" width="3" height="18" rx="1"/></svg>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+          <div class="w-5 h-2.5 border-[1.5px] border-navy rounded-[3px] p-[1px] flex items-center">
+            <div class="w-full h-full bg-navy rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accessibility Active Banner (Shows when Voice or High Contrast or Large Text is ON) -->
+      <div id="a11yBar" class="hidden bg-navy text-white px-4 py-1.5 text-[11px] flex items-center justify-between shrink-0">
+        <span class="flex items-center gap-1.5 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 voice-pulse"></span>
+          <span id="a11yBarText">Mode EasyAccess Aktif</span>
+        </span>
+        <button onclick="readCurrentScreenAloud()" class="px-2 py-0.5 bg-primary rounded-md font-semibold text-[10px] hover:bg-blue-500 transition">
+          🔊 Bacakan Layar
+        </button>
+      </div>
+
+      <!-- Scrollable App Viewport -->
+      <div id="appViewport" class="flex-1 overflow-y-auto phone-scroll px-4 pt-2 pb-24">
+        <!-- Content dynamically rendered here -->
+      </div>
+
+      <!-- Toast / Inline Feedback Banner inside Phone -->
+      <div id="phoneToast" class="pointer-events-none opacity-0 transition-all duration-300 absolute bottom-20 left-4 right-4 bg-navy/95 text-white text-xs font-medium px-3.5 py-2.5 rounded-2xl shadow-lg flex items-center gap-2 z-30">
+        <span id="phoneToastIcon">✨</span>
+        <span id="phoneToastMsg">Tersimpan!</span>
+      </div>
+
+      <!-- Bottom Navigation Bar (5 Tabs Matching Mockup) -->
+      <nav class="absolute bottom-0 inset-x-0 bg-white border-t border-borderBlue rounded-t-[24px] px-2 pt-2 pb-3 shadow-[0_-4px_20px_rgba(13,59,102,0.06)] z-20">
+        <div class="grid grid-cols-5 gap-1 items-center">
+          <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
+            <div class="nav-icon-wrap mb-0.5"></div>
+            <span class="nav-label text-[10px] font-bold">Beranda</span>
+          </button>
+          <button onclick="switchTab('anggaran')" data-tab="anggaran" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
+            <div class="nav-icon-wrap mb-0.5"></div>
+            <span class="nav-label text-[10px] font-semibold">Anggaran</span>
+          </button>
+          <button onclick="switchTab('keamanan')" data-tab="keamanan" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
+            <div class="nav-icon-wrap mb-0.5"></div>
+            <span class="nav-label text-[10px] font-semibold">Keamanan</span>
+          </button>
+          <button onclick="switchTab('edukasi')" data-tab="edukasi" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
+            <div class="nav-icon-wrap mb-0.5"></div>
+            <span class="nav-label text-[10px] font-semibold">Edukasi</span>
+          </button>
+          <button onclick="switchTab('profil')" data-tab="profil" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition">
+            <div class="nav-icon-wrap mb-0.5"></div>
+            <span class="nav-label text-[10px] font-semibold">Profil</span>
+          </button>
+        </div>
+        <!-- Home Indicator Bar -->
+        <div class="w-28 h-1 bg-slate-300 rounded-full mx-auto mt-2"></div>
+      </nav>
+
+      <!-- Modal Inside Phone (Edit Keuangan / Notifications) -->
+      <div id="phoneModal" class="hidden absolute inset-0 bg-navy/45 backdrop-blur-[2px] z-40 flex items-end sm:items-center justify-center p-3">
+        <div id="phoneModalContent" class="bg-white w-full rounded-3xl p-4 shadow-2xl border border-borderBlue fade-slide max-h-[85%] overflow-y-auto">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Side Interactive Guide Panel (Visible on Large Desktop Screens) -->
+    <aside class="hidden lg:flex flex-col gap-4 w-80 bg-white/90 backdrop-blur-md border border-borderBlue rounded-3xl p-5 shadow-card">
+      <div>
+        <span class="inline-block px-2.5 py-1 bg-skyCard text-primary font-bold text-[11px] rounded-full mb-2">Panduan Uji Prototipe</span>
+        <h2 class="font-display font-extrabold text-navy text-lg leading-snug">Eksplorasi Seluruh Fitur Aplikasi</h2>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+          Seluruh elemen pada layar ponsel di samping dapat diklik dan diuji secara langsung sesuai konsep pada poster.
+        </p>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <button onclick="switchTab('beranda')" class="w-full text-left p-3 rounded-2xl bg-appbg/70 hover:bg-skyCard transition border border-borderBlue flex items-start gap-2.5">
+          <span class="text-base">🏠</span>
+          <div>
+            <div class="font-bold text-navy">1. Beranda & Ringkasan</div>
+            <div class="text-slate-600 text-[11px]">Klik kartu saldo untuk ubah nominal, atau klik banner tips untuk mengganti saran harian.</div>
+          </div>
+        </button>
+
+        <button onclick="switchTab('anggaran')" class="w-full text-left p-3 rounded-2xl bg-appbg/70 hover:bg-skyCard transition border border-borderBlue flex items-start gap-2.5">
+          <span class="text-base">📊</span>
+          <div>
+            <div class="font-bold text-navy">2. AutoBudget & 4 Rumus AI</div>
+            <div class="text-slate-600 text-[11px]">Hitung otomatis Rasio Utang, Sisa Pendapatan, Estimasi Pelunasan & Persentase Tabungan.</div>
+          </div>
+        </button>
+
+        <button onclick="switchTab('keamanan')" class="w-full text-left p-3 rounded-2xl bg-appbg/70 hover:bg-skyCard transition border border-borderBlue flex items-start gap-2.5">
+          <span class="text-base">🛡️</span>
+          <div>
+            <div class="font-bold text-navy">3. PinjolGuard (Deteksi Risiko)</div>
+            <div class="text-slate-600 text-[11px]">Uji deteksi tawaran pinjol ilegal atau SMS penipuan dengan analisis AI instan.</div>
+          </div>
+        </button>
+
+        <button onclick="switchTab('edukasi')" class="w-full text-left p-3 rounded-2xl bg-appbg/70 hover:bg-skyCard transition border border-borderBlue flex items-start gap-2.5">
+          <span class="text-base">🤖</span>
+          <div>
+            <div class="font-bold text-navy">4. FinSmart AI & Modul SDGs</div>
+            <div class="text-slate-600 text-[11px]">Tanya jawab langsung dengan asisten AI dan pelajari keterkaitan SDG 1, 8, dan 10.</div>
+          </div>
+        </button>
+
+        <button onclick="switchTab('profil')" class="w-full text-left p-3 rounded-2xl bg-appbg/70 hover:bg-skyCard transition border border-borderBlue flex items-start gap-2.5">
+          <span class="text-base">♿</span>
+          <div>
+            <div class="font-bold text-navy">5. EasyAccess (Aksesibilitas)</div>
+            <div class="text-slate-600 text-[11px]">Aktifkan Teks Besar, Kontras Tinggi, dan Panduan Suara untuk kelompok rentan.</div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Concept & SDGs Overview Modal (Outside Phone) -->
+  <div id="conceptModal" class="hidden fixed inset-0 bg-navy/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-3xl p-6 shadow-2xl border border-borderBlue fade-slide max-h-[88vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="px-2.5 py-0.5 bg-blue-100 text-primary font-bold text-[11px] rounded-full">Dokumentasi Konsep Poster</span>
+          <h2 class="font-display font-extrabold text-navy text-xl mt-1">FinBijak AI — Solusi Keuangan Inklusif</h2>
+        </div>
+        <button onclick="closeConceptModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-appbg border border-borderBlue">
+          <h3 class="font-bold text-navy mb-1">📌 Latar Belakang & Urgensi</h3>
+          <p>Kemudahan akses keuangan digital masih terkendala rendahnya literasi keuangan, maraknya pinjaman online ilegal (<strong>24.281 pengaduan</strong> diterima OJK selama Jan 2025–Jan 2026), serta keterbatasan akses bagi kelompok rentan (lansia, penyandang disabilitas, dan masyarakat berpenghasilan rendah).</p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-navy mb-2">🎯 Keterkaitan dengan SDGs</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="font-extrabold text-rose-700 text-sm">SDG 1</div>
+              <div class="font-bold text-rose-900 mt-0.5">Tanpa Kemiskinan</div>
+              <p class="text-[11px] text-rose-800/80 mt-1">Melindungi masyarakat dari jerat utang pinjol ilegal yang memiskinkan.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+              <div class="font-extrabold text-amber-800 text-sm">SDG 8</div>
+              <div class="font-bold text-amber-950 mt-0.5">Pertumbuhan Ekonomi</div>
+              <p class="text-[11px] text-amber-900/80 mt-1">Mendorong literasi finansial, tabungan sehat, dan kemandirian ekonomi.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200">
+              <div class="font-extrabold text-pink-700 text-sm">SDG 10</div>
+              <div class="font-bold text-pink-950 mt-0.5">Kurangi Kesenjangan</div>
+              <p class="text-[11px] text-pink-900/80 mt-1">Menghadirkan fitur aksesibilitas suara & teks besar bagi kelompok rentan.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-skyCard/70 border border-borderBlue">
+          <h3 class="font-bold text-navy mb-1">✨ Penyempurnaan dari Draf ke Prototipe</h3>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Menyelaraskan ejaan fitur: <strong>AutoBudget</strong>, <strong>Deteksi Risiko</strong>, <strong>Aksesibilitas</strong>, dan <strong>Persentase Tabungan</strong>.</li>
+            <li>Mengimplementasikan 4 rumus perhitungan keuangan secara interaktif dan real-time.</li>
+          </ul>
+        </div>
+      </div>
+
+      <button onclick="closeConceptModal()" class="w-full mt-5 py-2.5 rounded-2xl bg-primary hover:bg-primaryDark text-white font-bold text-sm transition">
+        Mulai Uji Coba Prototipe
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. STATE MANAGEMENT & DEFAULT DATA
+    // ==========================================
+    const defaultState = {
+      activeTab: 'beranda',
+      userName: 'Sobat Bijak',
+      income: 2000000,
+      expense: 1200000,
+      monthlyInstallment: 350000,
+      totalDebt: 2100000,
+      savings: 450000,
+      tipIndex: 0,
+      pinjolQuery: '',
+      pinjolResult: null,
+      chatMessages: [
+        {
+          sender: 'ai',
+          text: 'Halo! Saya FinSmart AI. Berdasarkan data saat ini, sisa dana kamu Rp 800.000 per bulan. Ada yang ingin kamu konsultasikan soal anggaran, cicilan, atau cek keamanan pinjaman?'
+        }
+      ],
+      a11y: {
+        largeText: false,
+        highContrast: false,
+        voiceGuide: false
+      },
+      notifications: [
+        {
+          id: 1,
+          title: 'Peringatan PinjolGuard',
+          desc: 'Waspada SMS menawarkan pinjaman tanpa BI Checking & bunga harian tinggi.',
+          time: 'Baru saja',
+          unread: true
+        },
+        {
+          id: 2,
+          title: 'Target Tabungan 20%',
+          desc: 'Hebat! Alokasi tabunganmu bulan ini sudah mencapai 22,5% dari pendapatan.',
+          time: '2 jam lalu',
+          unread: false
+        }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    const dailyTips = [
+      'Sisihkan minimal 20% penghasilan untuk tabungan!',
+      'Pastikan total cicilan utang tidak melebihi 30% pendapatan bulanan.',
+      'Selalu cek legalitas pinjaman di OJK (Kontak 157) sebelum meminjam.',
+      'Jangan pernah memberikan akses kontak & galeri ponsel ke aplikasi pinjaman.',
+      'Catat pengeluaran kecil harian agar sisa dana tetap terkendali.'
+    ];
+
+    // ==========================================
+    // 2. HELPER FUNCTIONS (FORMATTING & FORMULAS)
+    // ==========================================
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      return 'Rp ' + val.toLocaleString('id-ID');
+    }
+
+    function calculateMetrics() {
+      const income = Math.max(0, Number(state.income) || 0);
+      const expense = Math.max(0, Number(state.expense) || 0);
+      const installment = Math.max(0, Number(state.monthlyInstallment) || 0);
+      const totalDebt = Math.max(0, Number(state.totalDebt) || 0);
+      const savings = Math.max(0, Number(state.savings) || 0);
+
+      // Rumus 2: Sisa Pendapatan = Pendapatan - Pengeluaran
+      const remainingIncome = income - expense;
+
+      // Rumus 1: Rasio Utang (RU) = (Total Cicilan / Pendapatan) x 100%
+      const debtRatio = income > 0 ? (installment / income) * 100 : 0;
+
+      // Rumus 3: Target Pelunasan (TP) = Total Uang (Utang) / Alokasi Cicilan Bulanan
+      const payoffMonths = installment > 0 ? Math.ceil(totalDebt / installment) : 0;
+
+      // Rumus 4: Persentase Tabungan (PT) = (Jumlah Tabungan / Pendapatan) x 100%
+      const savingsPercentage = income > 0 ? (savings / income) * 100 : 0;
+
+      return {
+        income,
+        expense,
+        installment,
+        totalDebt,
+        savings,
+        remainingIncome,
+        debtRatio,
+        payoffMonths,
+        savingsPercentage
+      };
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('phoneToast');
+      document.getElementById('phoneToastMsg').textContent = msg;
+      document.getElementById('phoneToastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    // ==========================================
+    // 3. ACCESSIBILITY & VOICE SYNTHESIS
+    // ==========================================
+    function applyAccessibilityClasses() {
+      const frame = document.getElementById('phoneFrame');
+      const bar = document.getElementById('a11yBar');
+      const barText = document.getElementById('a11yBarText');
+
+      frame.classList.toggle('a11y-large-text', state.a11y.largeText);
+      frame.classList.toggle('a11y-high-contrast', state.a11y.highContrast);
+
+      const activeModes = [];
+      if (state.a11y.largeText) activeModes.push('Teks Besar');
+      if (state.a11y.highContrast) activeModes.push('Kontras Tinggi');
+      if (state.a11y.voiceGuide) activeModes.push('Suara');
+
+      if (activeModes.length > 0) {
+        bar.classList.remove('hidden');
+        barText.textContent = 'EasyAccess: ' + activeModes.join(' • ');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function speakText(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'id-ID';
+          utterance.rate = 0.95;
+          window.speechSynthesis.speak(utterance);
+          showToast('Membacakan panduan suara...', '🔊');
+        } else {
+          showToast('Panduan suara aktif: ' + text.slice(0, 42) + '...', '🔊');
+        }
+      } catch (e) {
+        showToast('Panduan suara ditampilkan secara visual.', '🔊');
+      }
+    }
+
+    function readCurrentScreenAloud() {
+      const m = calculateMetrics();
+      let script = '';
+      if (state.activeTab === 'beranda') {
+        script = `Halo ${state.userName}. Pemasukan bulan ini ${formatRupiah(m.income)}. Pengeluaran ${formatRupiah(m.expense)}. Sisa dana kamu ${formatRupiah(m.remainingIncome)}. Tips hari ini: ${dailyTips[state.tipIndex]}`;
+      } else if (state.activeTab === 'anggaran') {
+        script = `Halaman Anggaran AutoBudget. Rasio utang kamu ${m.debtRatio.toFixed(1)} persen. Sisa pendapatan ${formatRupiah(m.remainingIncome)}. Estimasi pelunasan ${m.payoffMonths} bulan. Persentase tabungan ${m.savingsPercentage.toFixed(1)} persen.`;
+      } else if (state.activeTab === 'keamanan') {
+        script = `Halaman PinjolGuard. Periksa nama pinjaman atau pesan mencurigakan untuk mendeteksi risiko pinjaman online ilegal.`;
+      } else if (state.activeTab === 'edukasi') {
+        script = `Halaman Edukasi dan FinSmart AI. Konsultasikan keuanganmu dan pelajari keterkaitan dengan tujuan pembangunan berkelanjutan.`;
+      } else {
+        script = `Halaman Profil dan EasyAccess. Kamu dapat mengatur teks besar, kontras tinggi, dan panduan suara di sini.`;
+      }
+      speakText(script);
+    }
+
+    // ==========================================
+    // 4. SVG ICON LIBRARY (CRISP & MATCHING MOCKUP)
+    // ==========================================
+    const icons = {
+      robotAI: `
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none">
+          <!-- Chat bubbles -->
+          <rect x="10" y="6" width="18" height="12" rx="4" fill="#93C5FD"/>
+          <path d="M16 18L14 22L20 18H16Z" fill="#93C5FD"/>
+          <circle cx="15" cy="12" r="1.3" fill="#FFFFFF"/>
+          <circle cx="19" cy="12" r="1.3" fill="#FFFFFF"/>
+          <circle cx="23" cy="12" r="1.3" fill="#FFFFFF"/>
+
+          <rect x="36" y="6" width="18" height="12" rx="4" fill="#1E40AF"/>
+          <path d="M44 18L42 22L48 18H44Z" fill="#1E40AF"/>
+          <circle cx="41" cy="12" r="1.3" fill="#FFFFFF"/>
+          <circle cx="45" cy="12" r="1.3" fill="#FFFFFF"/>
+          <circle cx="49" cy="12" r="1.3" fill="#FFFFFF"/>
+
+          <!-- Antenna -->
+          <line x1="32" y1="21" x2="32" y2="27" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="32" cy="20" r="2.5" fill="#1877D2"/>
+
+          <!-- Ears -->
+          <rect x="12" y="34" width="4" height="10" rx="2" fill="#1877D2"/>
+          <rect x="48" y="34" width="4" height="10" rx="2" fill="#1877D2"/>
+
+          <!-- Head -->
+          <rect x="16" y="26" width="32" height="26" rx="11" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2.5"/>
+          <!-- Visor -->
+          <rect x="20" y="31" width="24" height="15" rx="6" fill="#0F294A"/>
+          <!-- Eyes -->
+          <path d="M25 38C25 36.5 27.5 36.5 27.5 38" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M36.5 38C36.5 36.5 39 36.5 39 38" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Smile -->
+          <path d="M29.5 42C30.8 43.2 33.2 43.2 34.5 42" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+
+      pinjolGuard: `
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none">
+          <!-- Warning Triangle -->
+          <path d="M30.2 11.5C31 10.1 33 10.1 33.8 11.5L51.5 42.5C52.3 43.9 51.3 45.6 49.7 45.6H14.3C12.7 45.6 11.7 43.9 12.5 42.5L30.2 11.5Z" fill="#EF4444"/>
+          <path d="M32 21V32" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="38" r="2.2" fill="#FFFFFF"/>
+          <!-- Magnifying Glass -->
+          <circle cx="38" cy="37" r="10" fill="#E0F2FE" fill-opacity="0.88" stroke="#1E293B" stroke-width="3"/>
+          <path d="M45.5 44.5L54 53" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M34 33.5C35.2 32 37.2 31.3 39.2 31.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+
+      autoBudget: `
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none">
+          <!-- Pie Chart Segments -->
+          <!-- Top Right Green (%) -->
+          <path d="M33 31V11C43.5 11.5 52 20 52.5 31H33Z" fill="#84CC16"/>
+          <!-- Left Navy (Arrow) -->
+          <path d="M30 32L17 46C12.5 41.5 10.5 35.5 11 29C11.8 18.8 20 11.3 30 11V32Z" fill="#0D3B66"/>
+          <!-- Bottom Teal ($) -->
+          <path d="M32 34H52.5C51.5 44.8 42.5 53 31.5 53C26.5 53 22 51.2 18.5 48.2L32 34Z" fill="#0D9488"/>
+
+          <!-- Up Arrow in Navy -->
+          <path d="M21 31V22M21 22L17.5 25.5M21 22L24.5 25.5" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- % Symbol in Green -->
+          <text x="38" y="25" fill="#0D3B66" font-family="Inter, sans-serif" font-weight="800" font-size="11">%</text>
+          <!-- $ Symbol in Teal -->
+          <text x="33" y="47" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="12">$</text>
+        </svg>`,
+
+      easyAccess: `
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none">
+          <!-- Ring -->
+          <circle cx="32" cy="33" r="15" stroke="#93C5FD" stroke-width="2.5"/>
+          <!-- Center Human Figure -->
+          <circle cx="32" cy="25" r="3.5" fill="#1877D2"/>
+          <path d="M22 30.5C25.5 31.5 38.5 31.5 42 30.5" stroke="#1877D2" stroke-width="3" stroke-linecap="round"/>
+          <path d="M32 30V38M32 38L27.5 45M32 38L36.5 45" stroke="#1877D2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Top Eye Badge -->
+          <circle cx="32" cy="14" r="5.5" fill="#84CC16" stroke="#FFFFFF" stroke-width="1.5"/>
+          <circle cx="32" cy="14" r="2" fill="#FFFFFF"/>
+
+          <!-- Left Mic Badge -->
+          <circle cx="15" cy="33" r="5.5" fill="#F97316" stroke="#FFFFFF" stroke-width="1.5"/>
+          <rect x="13.8" y="30.5" width="2.4" height="4.5" rx="1.2" fill="#FFFFFF"/>
+
+          <!-- Right Ear Badge -->
+          <circle cx="49" cy="33" r="5.5" fill="#9333EA" stroke="#FFFFFF" stroke-width="1.5"/>
+          <path d="M48 31.5C49.5 30.5 51 31.5 50.5 33.5C50 35 48.5 35.5 48.5 35.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+
+          <!-- Bottom Text Badge -->
+          <circle cx="32" cy="51" r="5.5" fill="#EC4899" stroke="#FFFFFF" stroke-width="1.5"/>
+          <path d="M29.5 50H34.5M29.5 52.5H33" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>`,
+
+      coinStack: `
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 48 48" fill="none">
+          <!-- Back stack -->
+          <ellipse cx="18" cy="36" rx="9" ry="3.5" fill="#D97706"/>
+          <path d="M9 32V36C9 37.9 13 39.5 18 39.5C23 39.5 27 37.9 27 36V32" fill="#F59E0B"/>
+          <ellipse cx="18" cy="32" rx="9" ry="3.5" fill="#FBBF24"/>
+
+          <path d="M9 27V31C9 32.9 13 34.5 18 34.5C23 34.5 27 32.9 27 31V27" fill="#F59E0B"/>
+          <ellipse cx="18" cy="27" rx="9" ry="3.5" fill="#FCD34D"/>
+
+          <path d="M9 22V26C9 27.9 13 29.5 18 29.5C23 29.5 27 27.9 27 26V22" fill="#F59E0B"/>
+          <ellipse cx="18" cy="22" rx="9" ry="3.5" fill="#FDE68A"/>
+
+          <path d="M9 17V21C9 22.9 13 24.5 18 24.5C23 24.5 27 22.9 27 21V17" fill="#F59E0B"/>
+          <ellipse cx="18" cy="17" rx="9" ry="3.5" fill="#FBBF24" stroke="#F59E0B" stroke-width="1"/>
+
+          <!-- Front right stack -->
+          <path d="M23 33V37C23 38.9 27 40.5 32 40.5C37 40.5 41 38.9 41 37V33" fill="#D97706"/>
+          <ellipse cx="32" cy="33" rx="9" ry="3.5" fill="#FBBF24"/>
+          <path d="M23 28V32C23 33.9 27 35.5 32 35.5C37 35.5 41 33.9 41 32V28" fill="#F59E0B"/>
+          <ellipse cx="32" cy="28" rx="9" ry="3.5" fill="#FDE68A" stroke="#F59E0B" stroke-width="1"/>
+        </svg>`,
+
+      lightbulb: `
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none">
+          <!-- Rays -->
+          <line x1="24" y1="4" x2="24" y2="8" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="10" y1="10" x2="13" y2="13" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="38" y1="10" x2="35" y2="13" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="6" y1="22" x2="10" y2="22" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="38" y1="22" x2="42" y2="22" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Glass -->
+          <path d="M15 21C15 15.5 19 11 24 11C29 11 33 15.5 33 21C33 24.5 31 27.2 29 29.2C28.2 30 27.8 31 27.8 32H20.2C20.2 31 19.8 30 19 29.2C17 27.2 15 24.5 15 21Z" fill="#FDE047" stroke="#EAB308" stroke-width="1.5"/>
+          <!-- Filament -->
+          <path d="M21 24L22.5 21L24 23.5L25.5 21L27 24" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Base -->
+          <rect x="20" y="33" width="8" height="3" rx="1.5" fill="#94A3B8"/>
+          <rect x="21" y="37" width="6" height="2.5" rx="1.2" fill="#64748B"/>
+        </svg>`
+    };
+
+    // ==========================================
+    // 5. RENDER SCREENS
+    // ==========================================
+    function renderBeranda() {
+      const m = calculateMetrics();
+      const unreadCount = state.notifications.filter(n => n.unread).length;
+
+      return `
+        <div class="fade-slide space-y-4">
+          <!-- Top User Greeting Header (Matches Mockup) -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-3">
+              <button onclick="switchTab('profil')" class="w-11 h-11 rounded-full bg-white border-2 border-navy flex items-center justify-center text-navy shadow-sm hover:scale-105 transition" title="Buka Profil & Aksesibilitas">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+              </button>
+              <div>
+                <h2 class="font-display font-extrabold text-navy text-lg leading-tight">Halo, ${state.userName}!</h2>
+                <p class="text-[11px] font-medium text-slate-600">Mulai kelola keuangan dengan lebih bijak.</p>
+              </div>
+            </div>
+
+            <button onclick="openNotificationsModal()" class="relative w-10 h-10 rounded-full hover:bg-white/80 flex items-center justify-center text-navy transition" title="Notifikasi Keamanan & Anggaran">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              </svg>
+              ${unreadCount > 0 ? `<span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-appbg"></span>` : ''}
+            </button>
+          </div>
+
+          <!-- Ringkasan Keuangan Card (Matches Mockup Blue Card) -->
+          <section class="rounded-[24px] bg-gradient-to-br from-[#2384E3] to-[#166CC4] p-4 text-white shadow-md relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display font-extrabold text-base tracking-tight">Ringkasan Keuangan</h3>
+              <button onclick="openEditFinanceModal()" class="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[10px] font-bold backdrop-blur-sm transition flex items-center gap-1">
+                <span>✎ Ubah Data</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-3.5 relative">
+              <div class="pr-2 border-r border-white/30">
+                <div class="text-[11px] font-medium text-blue-100">Pemasukan bulan ini</div>
+                <div class="font-display font-extrabold text-base sm:text-[17px] mt-0.5 tracking-tight">${formatRupiah(m.income)}</div>
+              </div>
+              <div class="pl-1">
+                <div class="text-[11px] font-medium text-blue-100">Pengeluaran</div>
+                <div class="font-display font-extrabold text-base sm:text-[17px] mt-0.5 tracking-tight">${formatRupiah(m.expense)}</div>
+              </div>
+            </div>
+
+            <!-- Inner Light-Blue Sisa Dana Pill -->
+            <div onclick="openEditFinanceModal()" class="cursor-pointer bg-skyCard hover:bg-white transition rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-navy shadow-inner">
+              <div class="flex items-center gap-3">
+                ${icons.coinStack}
+                <div>
+                  <div class="text-xs font-bold text-navy/85">Sisa Dana</div>
+                  <div class="font-display font-extrabold text-lg leading-tight ${m.remainingIncome < 0 ? 'text-rose-600' : 'text-navy'}">
+                    ${formatRupiah(m.remainingIncome)}
+                  </div>
+                </div>
+              </div>
+              <!-- Upward Trend Arrow -->
+              <div class="w-10 h-10 rounded-xl bg-blue-100/80 flex items-center justify-center text-primary">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                  <polyline points="16 7 22 7 22 13"/>
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <!-- Fitur Utama (2x2 Grid Matching Mockup) -->
+          <section>
+            <h3 class="font-display font-extrabold text-navy text-base mb-2.5">Fitur Utama</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Card 1: FinSmart AI -->
+              <button onclick="switchTab('edukasi')" class="feature-card bg-white hover:bg-blue-50/70 active:scale-[0.98] transition rounded-[22px] p-3.5 border border-borderBlue shadow-card text-center flex flex-col items-center justify-center">
+                <div class="mb-1.5">${icons.robotAI}</div>
+                <div class="font-display font-extrabold text-navy text-[15px] leading-tight">FinSmart AI</div>
+                <div class="text-[11px] font-medium text-slate-600 mt-0.5">Analisis & Saran</div>
+              </button>
+
+              <!-- Card 2: PinjolGuard -->
+              <button onclick="switchTab('keamanan')" class="feature-card bg-white hover:bg-blue-50/70 active:scale-[0.98] transition rounded-[22px] p-3.5 border border-borderBlue shadow-card text-center flex flex-col items-center justify-center">
+                <div class="mb-1.5">${icons.pinjolGuard}</div>
+                <div class="font-display font-extrabold text-navy text-[15px] leading-tight">PinjolGuard</div>
+                <div class="text-[11px] font-medium text-slate-600 mt-0.5">Deteksi Risiko</div>
+              </button>
+
+              <!-- Card 3: AutoBudget -->
+              <button onclick="switchTab('anggaran')" class="feature-card bg-white hover:bg-blue-50/70 active:scale-[0.98] transition rounded-[22px] p-3.5 border border-borderBlue shadow-card text-center flex flex-col items-center justify-center">
+                <div class="mb-1.5">${icons.autoBudget}</div>
+                <div class="font-display font-extrabold text-navy text-[15px] leading-tight">AutoBudget</div>
+                <div class="text-[11px] font-medium text-slate-600 mt-0.5">Dana Anggaran</div>
+              </button>
+
+              <!-- Card 4: EasyAccess -->
+              <button onclick="switchTab('profil')" class="feature-card bg-white hover:bg-blue-50/70 active:scale-[0.98] transition rounded-[22px] p-3.5 border border-borderBlue shadow-card text-center flex flex-col items-center justify-center">
+                <div class="mb-1.5">${icons.easyAccess}</div>
+                <div class="font-display font-extrabold text-navy text-[15px] leading-tight">EasyAccess</div>
+                <div class="text-[11px] font-medium text-slate-600 mt-0.5">Aksesibilitas</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Tips Hari Ini Banner (Matches Mockup) -->
+          <section>
+            <button onclick="cycleDailyTip()" class="w-full text-left bg-[#BCE0FD] hover:bg-[#AED7FA] active:scale-[0.99] transition rounded-[20px] p-3.5 border border-[#8AC4F8] flex items-center justify-between gap-2.5 shadow-sm">
+              <div class="flex items-center gap-3">
+                ${icons.lightbulb}
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-display font-extrabold text-navy text-sm">Tips hari ini</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.2 bg-white/70 text-primary rounded-full">${state.tipIndex + 1}/${dailyTips.length}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-navy/90 leading-snug mt-0.5">${dailyTips[state.tipIndex]}</p>
+                </div>
+              </div>
+              <svg class="w-5 h-5 text-navy shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAnggaran() {
+      const m = calculateMetrics();
+
+      // Status Badges based on healthy financial ratios
+      const ruHealthy = m.debtRatio <= 30;
+      const ptHealthy = m.savingsPercentage >= 20;
+      const sisaHealthy = m.remainingIncome > 0;
+
+      // 50/30/20 AutoBudget recommendations
+      const needs50 = m.income * 0.5;
+      const wants30 = m.income * 0.3;
+      const save20 = m.income * 0.2;
+
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h2 class="font-display font-extrabold text-navy text-lg">AutoBudget & Kalkulator AI</h2>
+              <p class="text-[11px] text-slate-600">Analisis otomatis kondisi utang, sisa dana & tabungan</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-skyCard text-primary font-bold text-[10px] border border-borderBlue">4 Rumus AI</span>
+          </div>
+
+          <!-- Interactive Quick Sliders / Inputs -->
+          <div class="info-card bg-white rounded-3xl p-3.5 border border-borderBlue shadow-card space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-navy text-xs">Simulasi Data Keuanganmu</span>
+              <button onclick="openEditFinanceModal()" class="text-[11px] font-bold text-primary hover:underline">Edit Semua Nominal</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-2xl bg-appbg/80 border border-borderBlue">
+                <div class="text-[10px] text-slate-500 font-medium">Pendapatan / bln</div>
+                <div class="font-extrabold text-navy mt-0.5">${formatRupiah(m.income)}</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-appbg/80 border border-borderBlue">
+                <div class="text-[10px] text-slate-500 font-medium">Pengeluaran / bln</div>
+                <div class="font-extrabold text-navy mt-0.5">${formatRupiah(m.expense)}</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-appbg/80 border border-borderBlue">
+                <div class="text-[10px] text-slate-500 font-medium">Cicilan Utang / bln</div>
+                <div class="font-extrabold text-navy mt-0.5">${formatRupiah(m.installment)}</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-appbg/80 border border-borderBlue">
+                <div class="text-[10px] text-slate-500 font-medium">Tabungan / bln</div>
+                <div class="font-extrabold text-navy mt-0.5">${formatRupiah(m.savings)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Formulas from Poster -->
+          <div class="space-y-2.5">
+            <h3 class="font-display font-extrabold text-navy text-sm">Hasil Analisis 4 Rumus Keuangan</h3>
+
+            <!-- Formula 1: Rasio Utang (RU) -->
+            <div class="info-card bg-white rounded-2xl p-3.5 border border-borderBlue shadow-card">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-navy text-xs">1. Rasio Utang (RU)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ruHealthy ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                  ${ruHealthy ? 'Aman (≤ 30%)' : 'Waspada (> 30%)'}
+                </span>
+              </div>
+              <div class="flex items-end justify-between">
+                <div class="text-[11px] text-slate-500">
+                  Rumus: <span class="font-mono text-navy">(Cicilan ÷ Pendapatan) × 100%</span>
+                </div>
+                <div class="font-display font-extrabold text-lg ${ruHealthy ? 'text-primary' : 'text-rose-600'}">
+                  ${m.debtRatio.toFixed(1)}%
+                </div>
+              </div>
+            </div>
+
+            <!-- Formula 2: Sisa Pendapatan -->
+            <div class="info-card bg-white rounded-2xl p-3.5 border border-borderBlue shadow-card">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-navy text-xs">2. Sisa Pendapatan</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sisaHealthy ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                  ${sisaHealthy ? 'Surplus Positif' : 'Defisit'}
+                </span>
+              </div>
+              <div class="flex items-end justify-between">
+                <div class="text-[11px] text-slate-500">
+                  Rumus: <span class="font-mono text-navy">Pendapatan − Pengeluaran</span>
+                </div>
+                <div class="font-display font-extrabold text-base ${sisaHealthy ? 'text-navy' : 'text-rose-600'}">
+                  ${formatRupiah(m.remainingIncome)}
+                </div>
+              </div>
+            </div>
+
+            <!-- Formula 3: Estimasi Target Pelunasan (TP) -->
+            <div class="info-card bg-white rounded-2xl p-3.5 border border-borderBlue shadow-card">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-navy text-xs">3. Estimasi Target Pelunasan (TP)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-skyCard text-primary">
+                  Total Utang: ${formatRupiah(m.totalDebt)}
+                </span>
+              </div>
+              <div class="flex items-end justify-between">
+                <div class="text-[11px] text-slate-500">
+                  Rumus: <span class="font-mono text-navy">Total Utang ÷ Cicilan/bln</span>
+                </div>
+                <div class="font-display font-extrabold text-lg text-navy">
+                  ${m.installment > 0 ? m.payoffMonths + ' Bulan' : 'Bebas Utang'}
+                </div>
+              </div>
+            </div>
+
+            <!-- Formula 4: Persentase Tabungan (PT) -->
+            <div class="info-card bg-white rounded-2xl p-3.5 border border-borderBlue shadow-card">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-navy text-xs">4. Persentase Tabungan (PT)</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ptHealthy ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                  ${ptHealthy ? 'Ideal (≥ 20%)' : 'Tingkatkan (< 20%)'}
+                </span>
+              </div>
+              <div class="flex items-end justify-between">
+                <div class="text-[11px] text-slate-500">
+                  Rumus: <span class="font-mono text-navy">(Tabungan ÷ Pendapatan) × 100%</span>
+                </div>
+                <div class="font-display font-extrabold text-lg ${ptHealthy ? 'text-emerald-600' : 'text-amber-600'}">
+                  ${m.savingsPercentage.toFixed(1)}%
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AutoBudget 50/30/20 Recommendation -->
+          <div class="rounded-3xl bg-gradient-to-br from-navy to-primary p-4 text-white shadow-md">
+            <div class="font-display font-bold text-sm mb-1">Rekomendasi AutoBudget AI (50/30/20)</div>
+            <p class="text-[11px] text-blue-100 mb-3">Pembagian otomatis ideal berdasarkan pendapatan ${formatRupiah(m.income)}:</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white/15 rounded-2xl p-2">
+                <div class="text-[10px] text-blue-100">Kebutuhan 50%</div>
+                <div class="font-bold text-xs mt-0.5">${formatRupiah(needs50)}</div>
+              </div>
+              <div class="bg-white/15 rounded-2xl p-2">
+                <div class="text-[10px] text-blue-100">Keinginan 30%</div>
+                <div class="font-bold text-xs mt-0.5">${formatRupiah(wants30)}</div>
+              </div>
+              <div class="bg-white/25 rounded-2xl p-2 border border-white/30">
+                <div class="text-[10px] text-yellow-200 font-semibold">Tabungan 20%</div>
+                <div class="font-extrabold text-xs mt-0.5">${formatRupiah(save20)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKeamanan() {
+      const res = state.pinjolResult;
+
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h2 class="font-display font-extrabold text-navy text-lg">PinjolGuard AI</h2>
+              <p class="text-[11px] text-slate-600">Pendeteksi pinjaman ilegal & risiko penipuan digital</p>
+            </div>
+            <div class="w-9 h-9 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 font-bold text-xs">
+              🛡️
+            </div>
+          </div>
+
+          <!-- Checker Box -->
+          <div class="info-card bg-white rounded-3xl p-4 border border-borderBlue shadow-card space-y-3">
+            <label class="block font-bold text-navy text-xs">Cek Nama Aplikasi / Isi Pesan Tawaran Pinjaman</label>
+            <textarea id="pinjolInput" rows="3" placeholder="Contoh: 'DanaKilat Cair 5 Menit tanpa KTP lewat WA, bunga 1% per hari'..." class="w-full rounded-2xl bg-appbg/70 border border-borderBlue p-3 text-xs text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary">${state.pinjolQuery}</textarea>
+
+            <button onclick="analyzePinjolRisk()" class="w-full py-2.5 rounded-2xl bg-primary hover:bg-primaryDark text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2">
+              <span>🔍 Analisis Risiko dengan PinjolGuard AI</span>
+            </button>
+
+            <!-- Quick Test Samples -->
+            <div>
+              <div class="text-[10px] font-semibold text-slate-500 mb-1.5">Atau pilih contoh kasus untuk diuji:</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="testSamplePinjol('DanaKilat Cair 5 Menit via WA, tanpa BI checking, minta akses seluruh kontak')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold transition">
+                  ⚠️ Tawaran WA Ilegal
+                </button>
+                <button onclick="testSamplePinjol('Kredit Mikro Resmi Berizin & Diawasi OJK, bunga transparan 0,3%/hari')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-semibold transition">
+                  ✅ Fintech Berizin OJK
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analysis Result Card -->
+          ${res ? `
+            <div class="fade-slide rounded-3xl p-4 border-2 ${res.isDanger ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50 border-emerald-300'} space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${res.isDanger ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
+                  ${res.badge}
+                </span>
+                <span class="text-[11px] font-bold ${res.isDanger ? 'text-rose-800' : 'text-emerald-800'}">Skor Risiko: ${res.score}/100</span>
+              </div>
+
+              <h3 class="font-display font-extrabold text-sm ${res.isDanger ? 'text-rose-950' : 'text-emerald-950'}">${res.title}</h3>
+              <p class="text-xs ${res.isDanger ? 'text-rose-900' : 'text-emerald-900'} leading-relaxed">${res.summary}</p>
+
+              <div class="bg-white/80 rounded-2xl p-3 space-y-1.5">
+                <div class="text-[11px] font-bold text-navy">Indikator yang Terdeteksi AI:</div>
+                <ul class="space-y-1 text-[11px] text-slate-700">
+                  ${res.flags.map(f => `<li class="flex items-start gap-1.5"><span>${res.isDanger ? '🚨' : '✔️'}</span><span>${f}</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          ` : `
+            <div class="info-card bg-skyCard/60 rounded-2xl p-3.5 border border-borderBlue text-xs text-navy flex items-start gap-3">
+              <span class="text-xl">💡</span>
+              <div>
+                <div class="font-bold">Tahukah Kamu?</div>
+                <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">OJK mencatat <strong>24.281 pengaduan</strong> ancaman pinjol ilegal (Jan 2025–Jan 2026). Pinjaman legal <strong>tidak pernah</strong> menawarkan pinjaman lewat SMS/WhatsApp pribadi.</p>
+              </div>
+            </div>
+          `}
+
+          <!-- Emergency OJK Helpdesk -->
+          <div class="info-card bg-white rounded-2xl p-3.5 border border-borderBlue flex items-center justify-between">
+            <div>
+              <div class="font-bold text-navy text-xs">Layanan Pengaduan Resmi OJK</div>
+              <div class="text-[11px] text-slate-500">Cek legalitas & lapor pinjol ilegal</div>
+            </div>
+            <button onclick="showToast('Kontak OJK 157 atau WhatsApp 081-157-157-157', '📞')" class="px-3 py-1.5 rounded-xl bg-navy text-white font-bold text-xs hover:bg-primary transition">
+              Kontak 157
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEdukasi() {
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="flex items-center justify-between pt-1">
+            <div>
+              <h2 class="font-display font-extrabold text-navy text-lg">FinSmart AI & Edukasi</h2>
+              <p class="text-[11px] text-slate-600">Pendamping keuangan pribadi & literasi inklusif</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-blue-100 text-primary font-bold text-[10px]">AI Aktif</span>
+          </div>
+
+          <!-- FinSmart AI Interactive Chat Box -->
+          <div class="info-card bg-white rounded-3xl p-3.5 border border-borderBlue shadow-card space-y-3">
+            <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+              <div class="w-8 h-8 rounded-full bg-skyCard flex items-center justify-center text-base">🤖</div>
+              <div>
+                <div class="font-bold text-navy text-xs">Konsultasi FinSmart AI</div>
+                <div class="text-[10px] text-emerald-600 font-semibold">● Siap memberi panduan personal</div>
+              </div>
+            </div>
+
+            <!-- Chat History -->
+            <div id="chatBox" class="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+              ${state.chatMessages.map(msg => `
+                <div class="flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+                    msg.sender === 'user'
+                      ? 'bg-primary text-white rounded-br-sm'
+                      : 'bg-appbg text-navy border border-borderBlue rounded-bl-sm'
+                  }">
+                    ${msg.text}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              <button onclick="askFinSmartAI('Bagaimana strategi melunasi utang saya?')" class="shrink-0 px-2.5 py-1 rounded-full bg-skyCard hover:bg-blue-200 text-navy font-semibold text-[10px] transition">
+                Strategi lunas utang
+              </button>
+              <button onclick="askFinSmartAI('Apa saja ciri pinjol ilegal?')" class="shrink-0 px-2.5 py-1 rounded-full bg-skyCard hover:bg-blue-200 text-navy font-semibold text-[10px] transition">
+                Ciri pinjol ilegal
+              </button>
+              <button onclick="askFinSmartAI('Evaluasi tabungan saya bulan ini')" class="shrink-0 px-2.5 py-1 rounded-full bg-skyCard hover:bg-blue-200 text-navy font-semibold text-[10px] transition">
+                Evaluasi tabungan
+              </button>
+            </div>
+
+            <!-- Input -->
+            <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+              <input id="chatInput" type="text" placeholder="Tanya seputar keuangan..." class="flex-1 rounded-xl bg-appbg border border-borderBlue px-3 py-2 text-xs text-navy focus:outline-none focus:ring-2 focus:ring-primary" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primaryDark text-white font-bold text-xs transition">
+                Kirim
+              </button>
+            </form>
+          </div>
+
+          <!-- SDGs Alignment Cards (Matches Poster Bottom Left) -->
+          <div class="space-y-2">
+            <h3 class="font-display font-extrabold text-navy text-sm">Keterkaitan dengan SDGs</h3>
+            <div class="grid grid-cols-3 gap-2 text-white">
+              <div class="rounded-2xl bg-[#E5243B] p-2.5 shadow-sm">
+                <div class="font-display font-extrabold text-base leading-none">1</div>
+                <div class="font-bold text-[10px] uppercase mt-1 leading-tight">Tanpa Kemiskinan</div>
+                <p class="text-[9px] text-white/90 mt-1 leading-tight">Cegah jerat utang & bunga mencekik.</p>
+              </div>
+              <div class="rounded-2xl bg-[#A21942] p-2.5 shadow-sm">
+                <div class="font-display font-extrabold text-base leading-none">8</div>
+                <div class="font-bold text-[10px] uppercase mt-1 leading-tight">Pertumbuhan Ekonomi</div>
+                <p class="text-[9px] text-white/90 mt-1 leading-tight">Kemandirian finansial & tabungan.</p>
+              </div>
+              <div class="rounded-2xl bg-[#DD1367] p-2.5 shadow-sm">
+                <div class="font-display font-extrabold text-base leading-none">10</div>
+                <div class="font-bold text-[10px] uppercase mt-1 leading-tight">Kurangi Kesenjangan</div>
+                <p class="text-[9px] text-white/90 mt-1 leading-tight">Akses setara bagi kelompok rentan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfil() {
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="pt-1">
+            <h2 class="font-display font-extrabold text-navy text-lg">Profil & EasyAccess</h2>
+            <p class="text-[11px] text-slate-600">Pengaturan aksesibilitas inklusif untuk semua pengguna</p>
+          </div>
+
+          <!-- User Profile Card -->
+          <div class="info-card bg-white rounded-3xl p-4 border border-borderBlue shadow-card flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-navy text-white flex items-center justify-center font-display font-extrabold text-xl shrink-0">
+              SB
+            </div>
+            <div class="flex-1">
+              <div class="font-display font-extrabold text-navy text-base">${state.userName}</div>
+              <div class="text-xs text-slate-500">Anggota Literasi Keuangan Inklusif</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">
+                ✓ Terlindungi PinjolGuard
+              </span>
+            </div>
+          </div>
+
+          <!-- EasyAccess Controls (Real Interactive Accessibility) -->
+          <div class="info-card bg-white rounded-3xl p-4 border border-borderBlue shadow-card space-y-3.5">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">♿</span>
+              <div>
+                <h3 class="font-display font-extrabold text-navy text-sm">Fitur EasyAccess</h3>
+                <p class="text-[11px] text-slate-500">Sesuaikan tampilan & suara agar nyaman digunakan</p>
+              </div>
+            </div>
+
+            <!-- Toggle 1: Large Text -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-appbg/80 border border-borderBlue">
+              <div class="pr-2">
+                <div class="font-bold text-navy text-xs">Mode Teks Besar</div>
+                <div class="text-[11px] text-slate-600">Memperbesar ukuran huruf di seluruh layar</div>
+              </div>
+              <button onclick="toggleA11y('largeText')" class="w-12 h-7 rounded-full transition p-1 ${state.a11y.largeText ? 'bg-primary' : 'bg-slate-300'}" aria-label="Toggle Teks Besar">
+                <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.a11y.largeText ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+
+            <!-- Toggle 2: High Contrast -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-appbg/80 border border-borderBlue">
+              <div class="pr-2">
+                <div class="font-bold text-navy text-xs">Kontras Tinggi</div>
+                <div class="text-[11px] text-slate-600">Mempertegas garis batas & keterbacaan teks</div>
+              </div>
+              <button onclick="toggleA11y('highContrast')" class="w-12 h-7 rounded-full transition p-1 ${state.a11y.highContrast ? 'bg-primary' : 'bg-slate-300'}" aria-label="Toggle Kontras Tinggi">
+                <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.a11y.highContrast ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+
+            <!-- Toggle 3: Voice Guidance -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-appbg/80 border border-borderBlue">
+              <div class="pr-2">
+                <div class="font-bold text-navy text-xs">Panduan Suara (Text-to-Speech)</div>
+                <div class="text-[11px] text-slate-600">Membacakan ringkasan keuangan dengan suara</div>
+              </div>
+              <button onclick="toggleA11y('voiceGuide')" class="w-12 h-7 rounded-full transition p-1 ${state.a11y.voiceGuide ? 'bg-primary' : 'bg-slate-300'}" aria-label="Toggle Panduan Suara">
+                <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.a11y.voiceGuide ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+
+            <button onclick="readCurrentScreenAloud()" class="w-full py-2.5 rounded-2xl bg-skyCard hover:bg-blue-200 text-navy font-bold text-xs border border-borderBlue transition flex items-center justify-center gap-2">
+              <span>🔊 Uji Coba Bacakan Ringkasan Suara</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 6. NAVIGATION & BOTTOM BAR RENDERING
+    // ==========================================
+    function getNavIconSVG(tab, isActive) {
+      const color = isActive ? '#1877D2' : '#7C93B0';
+      if (tab === 'beranda') {
+        return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="${color}"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>`;
+      }
+      if (tab === 'anggaran') {
+        return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`;
+      }
+      if (tab === 'keamanan') {
+        return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="10" width="6" height="5" rx="1"/><path d="M10 10V8a2 2 0 1 1 4 0v2"/></svg>`;
+      }
+      if (tab === 'edukasi') {
+        return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+      }
+      if (tab === 'profil') {
+        return `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="${color}"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+      }
+    }
+
+    function updateBottomNav() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        const isActive = tab === state.activeTab;
+        const iconWrap = btn.querySelector('.nav-icon-wrap');
+        const label = btn.querySelector('.nav-label');
+
+        iconWrap.innerHTML = getNavIconSVG(tab, isActive);
+        if (isActive) {
+          label.classList.remove('text-slate-400', 'font-semibold');
+          label.classList.add('text-navy', 'font-extrabold');
+        } else {
+          label.classList.remove('text-navy', 'font-extrabold');
+          label.classList.add('text-slate-400', 'font-semibold');
+        }
+      });
+    }
+
+    function renderApp() {
+      const viewport = document.getElementById('appViewport');
+      if (state.activeTab === 'beranda') viewport.innerHTML = renderBeranda();
+      else if (state.activeTab === 'anggaran') viewport.innerHTML = renderAnggaran();
+      else if (state.activeTab === 'keamanan') viewport.innerHTML = renderKeamanan();
+      else if (state.activeTab === 'edukasi') viewport.innerHTML = renderEdukasi();
+      else if (state.activeTab === 'profil') viewport.innerHTML = renderProfil();
+
+      updateBottomNav();
+      applyAccessibilityClasses();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById('appViewport').scrollTop = 0;
+      renderApp();
+      if (state.a11y.voiceGuide) {
+        readCurrentScreenAloud();
+      }
+    }
+
+    // ==========================================
+    // 7. INTERACTIVE HANDLERS
+    // ==========================================
+    function cycleDailyTip() {
+      state.tipIndex = (state.tipIndex + 1) % dailyTips.length;
+      renderApp();
+      if (state.a11y.voiceGuide) {
+        speakText('Tips hari ini: ' + dailyTips[state.tipIndex]);
+      }
+    }
+
+    function toggleA11y(key) {
+      state.a11y[key] = !state.a11y[key];
+      renderApp();
+      if (key === 'voiceGuide' && state.a11y.voiceGuide) {
+        readCurrentScreenAloud();
+      } else {
+        showToast('Pengaturan EasyAccess diperbarui', '♿');
+      }
+    }
+
+    // PinjolGuard AI Analyzer
+    function testSamplePinjol(sampleText) {
+      state.pinjolQuery = sampleText;
+      analyzePinjolRisk(sampleText);
+    }
+
+    function analyzePinjolRisk(overrideText) {
+      const inputEl = document.getElementById('pinjolInput');
+      const query = (overrideText !== undefined ? overrideText : (inputEl ? inputEl.value : '')).trim();
+      if (!query) {
+        showToast('Masukkan nama pinjaman atau pesan dulu ya!', 'ℹ️');
+        return;
+      }
+      state.pinjolQuery = query;
+      const lower = query.toLowerCase();
+
+      const redKeywords = ['wa', 'whatsapp', 'sms', 'tanpa ktp', 'tanpa bi', 'cair 5 menit', 'kontak', 'galeri', '1%', 'kilat', 'ilegal', 'pribadi'];
+      const safeKeywords = ['ojk', 'berizin', 'diawasi', 'transparan', 'resmi'];
+
+      const hasRed = redKeywords.some(k => lower.includes(k));
+      const hasSafe = safeKeywords.some(k => lower.includes(k)) && !hasRed;
+
+      if (hasSafe) {
+        state.pinjolResult = {
+          isDanger: false,
+          badge: 'TERVERIFIKASI AMAN',
+          score: 12,
+          title: 'Indikasi Penyelenggara Legal & Transparan',
+          summary: 'Pesan atau layanan ini mencantumkan pengawasan resmi OJK serta informasi bunga yang jelas. Tetap pastikan nama aplikasi sesuai daftar resmi OJK.',
+          flags: [
+            'Mencantumkan status berizin dan diawasi OJK',
+            'Tidak meminta akses data pribadi berlebihan (kontak/galeri)',
+            'Pastikan rasio cicilan Anda tetap di bawah 30% pendapatan'
+          ]
+        };
+      } else {
+        state.pinjolResult = {
+          isDanger: true,
+          badge: 'RISIKO TINGGI • PINJOL ILEGAL',
+          score: 92,
+          title: 'Waspada! Terdeteksi Pola Pinjaman Online Ilegal',
+          summary: 'Tawaran ini memiliki ciri kuat pinjol ilegal yang berisiko menyebarkan data pribadi dan mengenakan bunga mencekik.',
+          flags: [
+            'Penawaran langsung via pesan pribadi (WA/SMS) dilarang oleh OJK',
+            'Syarat terlalu mudah tanpa verifikasi kelayakan kredit yang wajar',
+            'Berpotensi menyalahgunakan akses kontak & mengintimidasi peminjam'
+          ]
+        };
+      }
+
+      renderApp();
+      if (state.a11y.voiceGuide) {
+        speakText(state.pinjolResult.title + '. ' + state.pinjolResult.summary);
+      }
+    }
+
+    // FinSmart AI Chat
+    function askFinSmartAI(question) {
+      const m = calculateMetrics();
+      state.chatMessages.push({ sender: 'user', text: question });
+
+      const q = question.toLowerCase();
+      let reply = '';
+
+      if (q.includes('utang') || q.includes('lunas') || q.includes('cicilan')) {
+        reply = `Rasio utangmu saat ini ${m.debtRatio.toFixed(1)}% (${m.debtRatio <= 30 ? 'tergolong sehat' : 'perlu ditekan di bawah 30%'}). Dengan alokasi cicilan ${formatRupiah(m.installment)}/bulan, estimasi pelunasanmu sekitar ${m.payoffMonths} bulan. Prioritaskan melunasi utang berbunga tertinggi terlebih dahulu.`;
+      } else if (q.includes('pinjol') || q.includes('ilegal') || q.includes('aman')) {
+        reply = `Ciri utama pinjol ilegal: (1) menawarkan lewat SMS/WA pribadi, (2) tidak terdaftar di OJK, (3) meminta akses seluruh kontak & galeri, dan (4) bunga/denda tidak transparan. Gunakan tab Keamanan (PinjolGuard) untuk mengecek tawaran yang masuk.`;
+      } else if (q.includes('tabung') || q.includes('nabung') || q.includes('evaluasi')) {
+        reply = `Persentase tabunganmu saat ini ${m.savingsPercentage.toFixed(1)}% (${formatRupiah(m.savings)}/bulan). Target ideal adalah minimal 20% atau ${formatRupiah(m.income * 0.2)}/bulan. Sisihkan di awal gajian agar tidak terpakai!`;
+      } else {
+        reply = `Dengan pemasukan ${formatRupiah(m.income)} dan sisa dana ${formatRupiah(m.remainingIncome)}, saran saya alokasikan minimal 20% (${formatRupiah(m.income * 0.2)}) untuk dana darurat dan hindari pinjaman konsumtif.`;
+      }
+
+      state.chatMessages.push({ sender: 'ai', text: reply });
+      renderApp();
+      const chatBox = document.getElementById('chatBox');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      if (state.a11y.voiceGuide) speakText(reply);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      askFinSmartAI(val);
+    }
+
+    // ==========================================
+    // 8. IN-PHONE MODALS (EDIT DATA & NOTIFIKASI)
+    // ==========================================
+    function openEditFinanceModal() {
+      const modal = document.getElementById('phoneModal');
+      const content = document.getElementById('phoneModalContent');
+
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-extrabold text-navy text-base">Perbarui Data Keuangan</h3>
+          <button onclick="closePhoneModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+        </div>
+        <form onsubmit="saveFinanceData(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-navy mb-1">Pemasukan Bulan Ini (Rp)</label>
+            <input type="number" id="inpIncome" value="${state.income}" min="0" step="50000" required class="w-full rounded-xl bg-appbg border border-borderBlue px-3 py-2 font-bold text-navy" />
+          </div>
+          <div>
+            <label class="block font-bold text-navy mb-1">Pengeluaran Bulan Ini (Rp)</label>
+            <input type="number" id="inpExpense" value="${state.expense}" min="0" step="50000" required class="w-full rounded-xl bg-appbg border border-borderBlue px-3 py-2 font-bold text-navy" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-navy mb-1">Cicilan / Bulan (Rp)</label>
+              <input type="number" id="inpInstallment" value="${state.monthlyInstallment}" min="0" step="25000" required class="w-full rounded-xl bg-appbg border border-borderBlue px-3 py-2 font-bold text-navy" />
+            </div>
+            <div>
+              <label class="block font-bold text-navy mb-1">Total Sisa Utang (Rp)</label>
+              <input type="number" id="inpTotalDebt" value="${state.totalDebt}" min="0" step="50000" required class="w-full rounded-xl bg-appbg border border-borderBlue px-3 py-2 font-bold text-navy" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-navy mb-1">Alokasi Tabungan / Bulan (Rp)</label>
+            <input type="number" id="inpSavings" value="${state.savings}" min="0" step="25000" required class="w-full rounded-xl bg-appbg border border-borderBlue px-3 py-2 font-bold text-navy" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closePhoneModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold">Batal</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-primary text-white font-bold shadow-sm">Simpan & Hitung</button>
+          </div>
+        </form>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function saveFinanceData(e) {
+      e.preventDefault();
+      state.income = Number(document.getElementById('inpIncome').value) || 0;
+      state.expense = Number(document.getElementById('inpExpense').value) || 0;
+      state.monthlyInstallment = Number(document.getElementById('inpInstallment').value) || 0;
+      state.totalDebt = Number(document.getElementById('inpTotalDebt').value) || 0;
+      state.savings = Number(document.getElementById('inpSavings').value) || 0;
+
+      closePhoneModal();
+      renderApp();
+      showToast('Data & rumus keuangan diperbarui!', '✅');
+    }
+
+    function openNotificationsModal() {
+      state.notifications.forEach(n => (n.unread = false));
+      const modal = document.getElementById('phoneModal');
+      const content = document.getElementById('phoneModalContent');
+
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-extrabold text-navy text-base">Notifikasi & Peringatan</h3>
+          <button onclick="closePhoneModal(); renderApp();" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          ${state.notifications.map(n => `
+            <div class="p-3 rounded-2xl bg-appbg border border-borderBlue text-xs">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-navy">${n.title}</span>
+                <span class="text-[10px] text-slate-400">${n.time}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${n.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+        <button onclick="closePhoneModal(); renderApp();" class="w-full mt-4 py-2.5 rounded-xl bg-primary text-white font-bold text-xs">Tutup</button>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closePhoneModal() {
+      document.getElementById('phoneModal').classList.add('hidden');
+    }
+
+    function openConceptModal() {
+      document.getElementById('conceptModal').classList.remove('hidden');
+    }
+
+    function closeConceptModal() {
+      document.getElementById('conceptModal').classList.add('hidden');
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      renderApp();
+      showToast('Data demo dikembalikan ke awal', '🔄');
+    }
+
+    // Initialize App on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
